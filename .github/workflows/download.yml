@@ -1,0 +1,28 @@
+name: Download and Save Image
+
+on:
+  workflow_dispatch: # 允许手动触发
+
+jobs:
+  save-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Image
+        run: docker pull ghcr.io/openclaw/openclaw:2026.3.2
+
+      - name: Save Image to Tar
+        run: docker save -o openclaw-20260302.tar ghcr.io/openclaw/openclaw:2026.3.2
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openclaw-image
+          path: openclaw-20260302.tar
+          retention-days: 5
